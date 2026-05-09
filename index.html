@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="de">
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  COURSE WEBSITE TEMPLATE                                     ║
+  ║                                                              ║
+  ║  Anleitung – so erweiterst du diese Vorlage:                ║
+  ║                                                              ║
+  ║  1. NEUES KAPITEL HINZUFÜGEN                                 ║
+  ║     a) <a class="nav-link" data-chapter="mein-id">          ║
+  ║           Mein Kapitel                                       ║
+  ║        </a>   ← im Sidebar eintragen                        ║
+  ║     b) <section id="ch-mein-id" class="chapter">            ║
+  ║           ...                                                ║
+  ║        </section>   ← in #main eintragen                    ║
+  ║                                                              ║
+  ║  2. CODE-VIEWER BEFÜLLEN                                     ║
+  ║     Inline:  <div class="code-source" data-lang="Java">     ║
+  ║                 // code hier                                 ║
+  ║              </div>                                          ║
+  ║     Datei:   <div class="code-source" data-lang="Java"      ║
+  ║                   data-file="pfad/zu/datei.java"></div>      ║
+  ║                                                              ║
+  ║  3. NEUE SPRACHOPTION HINZUFÜGEN                             ║
+  ║     Einfach weiteres .code-source div einfügen.             ║
+  ║     Mapping in LANG_TO_HLJS im Script ggf. ergänzen.        ║
+  ║                                                              ║
+  ║  4. BILD EINFÜGEN                                            ║
+  ║     <div class="img-wrap">                                   ║
+  ║       <img src="bild.png" class="chapter-img" alt="..." />  ║
+  ║       <p class="img-caption">Bildunterschrift</p>           ║
+  ║     </div>                                                   ║
+  ║                                                              ║
+  ║  5. FARBEN ANPASSEN                                          ║
+  ║     --accent und --accent2 in :root ändern.                  ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kursname</title><!-- ← Seitentitel anpassen -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Weitere Highlight.js-Sprachen bei Bedarf ergänzen: -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/prolog.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      /* ── Farben anpassen ────────────────────────────────── */
+      --accent:    #63e6b5;   /* Hauptakzentfarbe (Grün)      */
+      --accent2:   #58b5ff;   /* Sekundärfarbe  (Blau)        */
+      /* ──────────────────────────────────────────────────── */
+      --sidebar-w: 256px;
+      --bg:        #0d0f14;
+      --sidebar-bg:#090b0f;
+      --surface:   #13161f;
+      --border:    rgba(255,255,255,.07);
+      --muted:     #7d8598;
+      --text:      #dde3f0;
+      --mono:      'JetBrains Mono', monospace;
+      --radius:    12px;
+    }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+    }
+
+    a  { color: inherit; text-decoration: none; }
+    h1, h2, h3 { margin: 0; }
+    button, select { font: inherit; cursor: pointer; }
+    code { font-family: var(--mono); }
+
+    /* ─── LAYOUT ─────────────────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ─── SIDEBAR ────────────────────────────────────────── */
+    #sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0a0c10;
+      font-weight: 800;
+      font-size: .85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name { font-weight: 700; font-size: .92rem; line-height: 1.2; }
+    .brand-sub  { color: var(--muted); font-size: .74rem; margin-top: 2px; }
+
+    .nav-section { padding: 4px 0 8px; border-bottom: 1px solid var(--border); }
+    .nav-section:last-child { border-bottom: none; }
+
+    .nav-group-label {
+      padding: 14px 16px 5px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 8px 16px;
+      font-size: .9rem;
+      color: #9aa5be;
+      border-left: 3px solid transparent;
+      transition: background .13s, color .13s, border-color .13s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.04); color: var(--text); }
+
+    .nav-link.active {
+      background: rgba(99,230,181,.09);
+      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-link.nav-sub { padding-left: 28px; font-size: .86rem; }
+
+    /* ─── MAIN AREA ──────────────────────────────────────── */
+    #main { flex: 1; min-width: 0; }
+
+    .chapter {
+      display: none;
+      padding: 52px 60px 72px;
+      max-width: 860px;
+      animation: fadein .18s ease;
+    }
+
+    .chapter.active { display: block; }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── CHAPTER TYPOGRAPHY ─────────────────────────────── */
+    .chapter > h1 {
+      font-size: clamp(1.9rem, 3vw, 2.9rem);
+      letter-spacing: -.04em;
+      color: #edf1ff;
+      margin-bottom: 6px;
+    }
+
+    .chapter-meta {
+      color: var(--muted);
+      font-size: .87rem;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter-body   { display: grid; gap: 22px; margin-bottom: 40px; }
+
+    .chapter-body p { margin: 0; line-height: 1.9; color: #bec8de; font-size: .97rem; }
+
+    .chapter-body h2 { font-size: 1.2rem; color: #dde3f0; margin-bottom: 6px; }
+
+    .chapter-body h3 {
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .chapter-body ul {
+      margin: 0;
+      padding-left: 1.4em;
+      line-height: 1.95;
+      color: #bec8de;
+      font-size: .97rem;
+    }
+
+    .info-box {
+      background: rgba(99,230,181,.05);
+      border: 1px solid rgba(99,230,181,.18);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    .info-box p { color: #c2cfdf; }
+
+    /* ─── TABLE ──────────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    .data-table th {
+      padding: 8px 14px;
+      text-align: left;
+      color: var(--muted);
+      font-size: .7rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      color: #bec8de;
+    }
+
+    .data-table td.mono {
+      font-family: var(--mono);
+      font-size: .84rem;
+      color: var(--accent2);
+    }
+
+    /* ─── IMAGE ──────────────────────────────────────────── */
+    .img-wrap    { display: grid; gap: 8px; }
+
+    .chapter-img {
+      max-width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .img-caption { text-align: center; color: var(--muted); font-size: .8rem; }
+
+    /* ─── CODE VIEWER ────────────────────────────────────── */
+    .code-viewer-label {
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .code-viewer {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .code-viewer-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #161a24;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot   { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #26c281; }
+
+    .viewer-title {
+      font-family: var(--mono);
+      font-size: .8rem;
+      color: var(--muted);
+      margin-left: 6px;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-select {
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(20,24,34,.96);
+      color: #e2e6f0;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: .8rem;
+    }
+
+    .copy-btn {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      color: #b5c0d8;
+      padding: 4px 12px;
+      border-radius: 7px;
+      font-size: .78rem;
+      transition: border-color .18s, color .18s;
+    }
+
+    .copy-btn:hover  { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+
+    .code-wrap { position: relative; background: #11151f; }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: .87rem;
+      line-height: 1.65;
+      min-height: 100px;
+    }
+
+    .code-wrap code.hljs { display: block; }
+    .code-source { display: none; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 800px) {
+      #sidebar  { display: none; }
+      .chapter  { padding: 28px 20px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ═══════════════════════════════════════════════════════
+       SIDEBAR
+       ─────────────────────────────────────────────────────
+       Struktur:
+         <div class="nav-section">
+           <div class="nav-group-label">Gruppenname</div>
+           <a class="nav-link" data-chapter="kapitel-id">Titel</a>
+           <a class="nav-link nav-sub" data-chapter="sub-id">Unterseite</a>
+         </div>
+  ═══════════════════════════════════════════════════════ -->
+  <nav id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-logo">KS</div><!-- ← Kürzel anpassen -->
+      <div>
+        <div class="brand-name">Kursname</div><!-- ← anpassen -->
+        <div class="brand-sub">Untertitel · Jahr</div><!-- ← anpassen -->
+      </div>
+    </div>
+
+    <!-- ── Beispiel-Navigation ─────────────────────────── -->
+    <div class="nav-section">
+      <div class="nav-group-label">Allgemein</div>
+      <a class="nav-link active" data-chapter="einfuehrung">Einführung</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-group-label">Kapitel 1</div>
+      <a class="nav-link" data-chapter="kapitel1">Überblick</a>
+      <a class="nav-link nav-sub" data-chapter="kapitel1-teil1">Teil 1</a>
+      <a class="nav-link nav-sub" data-chapter="kapitel1-teil2">Teil 2</a>
+    </div>
+
+    <!-- ── Weitere Abschnitte nach demselben Muster ──────── -->
+
+  </nav><!-- /sidebar -->
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+       ─────────────────────────────────────────────────────
+       Jede Section = ein Kapitel.
+       id muss "ch-" + data-chapter des Nav-Links sein.
+       Erste Section bekommt class="chapter active".
+  ═══════════════════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- ─── EINFÜHRUNG ───────────────────────────────────── -->
+    <section id="ch-einfuehrung" class="chapter active">
+      <h1>Einführung</h1>
+      <p class="chapter-meta">Kurzbeschreibung des Kapitels · Untertitel oder Kontext</p>
+
+      <div class="chapter-body">
+
+        <!-- Fließtext-Absatz -->
+        <p>
+          Hier steht der einleitende Text zum Kapitel. Er kann mehrere Sätze lang sein.
+          Nutze <strong>fett</strong> für wichtige Begriffe und <em>kursiv</em> für
+          Betonungen. <code>code</code> für inline-Code.
+        </p>
+
+        <!-- Abschnitt mit h2 + Fließtext -->
+        <div>
+          <h2>Abschnittsüberschrift</h2>
+          <p>
+            Weiterer Text. Absätze innerhalb von <code>.chapter-body</code> haben
+            automatisch Abstand zueinander.
+          </p>
+        </div>
+
+        <!-- Aufzählung -->
+        <div>
+          <h2>Aufzählung</h2>
+          <ul>
+            <li>Erster Punkt mit <strong>hervorgehobenem Begriff</strong></li>
+            <li>Zweiter Punkt</li>
+            <li>Dritter Punkt</li>
+          </ul>
+        </div>
+
+        <!-- Tabelle -->
+        <div>
+          <h3>Tabelle</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Spalte A</th><th>Spalte B</th><th>Spalte C (Mono)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Wert 1</td><td>Beschreibung 1</td><td class="mono">O(n)</td></tr>
+              <tr><td>Wert 2</td><td>Beschreibung 2</td><td class="mono">O(n log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Info-Box -->
+        <div class="info-box">
+          <p>
+            Info-Boxen eignen sich für Hinweise, Merksätze oder wichtige Einschränkungen.
+          </p>
+        </div>
+
+        <!-- Bild (auskommentiert, bei Bedarf einsetzen) -->
+        <!--
+        <div class="img-wrap">
+          <img src="bild.png" alt="Bildbeschreibung" class="chapter-img" />
+          <p class="img-caption">Bildunterschrift</p>
+        </div>
+        -->
+
+      </div><!-- /chapter-body -->
+
+      <!-- Code-Viewer:
+           Jedes .code-source div ist eine Sprachoption.
+           data-lang  = Anzeigename im Dropdown
+           data-file  = Pfad zur externen Datei (optional)
+                        Ohne data-file wird der Textinhalt des Divs verwendet.
+      -->
+      <p class="code-viewer-label">Code-Beispiel</p>
+      <div class="code-viewer">
+
+        <div class="code-source" data-lang="Pseudocode">// Pseudocode – hier deinen Inhalt einfügen
+
+function BeispielFunktion(x)
+  if x > 0 then
+    return x * 2
+  else
+    return 0
+  end if
+end function</div>
+
+        <div class="code-source" data-lang="Java">public class Beispiel {
+    public static int beispielFunktion(int x) {
+        return x > 0 ? x * 2 : 0;
+    }
+}</div>
+
+        <div class="code-source" data-lang="Python">def beispiel_funktion(x):
+    return x * 2 if x > 0 else 0</div>
+
+        <!-- Externe Datei laden: -->
+        <!-- <div class="code-source" data-lang="Java" data-file="src/Beispiel.java"></div> -->
+
+      </div><!-- /code-viewer -->
+    </section><!-- /einfuehrung -->
+
+
+    <!-- ─── KAPITEL 1: ÜBERBLICK ──────────────────────────── -->
+    <section id="ch-kapitel1" class="chapter">
+      <h1>Kapitel 1 – Überblick</h1>
+      <p class="chapter-meta">Gruppe › Kapitel 1 · Kurzbeschreibung</p>
+
+      <div class="chapter-body">
+        <p>Hier kommt der Inhalt von Kapitel 1.</p>
+      </div>
+    </section>
+
+
+    <!-- ─── KAPITEL 1: TEIL 1 ─────────────────────────────── -->
+    <section id="ch-kapitel1-teil1" class="chapter">
+      <h1>Teil 1</h1>
+      <p class="chapter-meta">Kapitel 1 › Teil 1 · Kurzbeschreibung</p>
+
+      <div class="chapter-body">
+        <p>Hier kommt der Inhalt von Teil 1.</p>
+        <div class="info-box"><p>Platzhalter</p></div>
+      </div>
+
+      <p class="code-viewer-label">Code</p>
+      <div class="code-viewer">
+        <div class="code-source" data-lang="Pseudocode">// TODO</div>
+      </div>
+    </section>
+
+
+    <!-- ─── KAPITEL 1: TEIL 2 ─────────────────────────────── -->
+    <section id="ch-kapitel1-teil2" class="chapter">
+      <h1>Teil 2</h1>
+      <p class="chapter-meta">Kapitel 1 › Teil 2 · Kurzbeschreibung</p>
+
+      <div class="chapter-body">
+        <p>Hier kommt der Inhalt von Teil 2.</p>
+        <div class="info-box"><p>Platzhalter</p></div>
+      </div>
+
+      <p class="code-viewer-label">Code</p>
+      <div class="code-viewer">
+        <div class="code-source" data-lang="Pseudocode">// TODO</div>
+      </div>
+    </section>
+
+
+    <!-- ════════════════════════════════════════════════════
+         NEUES KAPITEL – einfach diese Vorlage kopieren:
+
+    <section id="ch-DEIN-ID" class="chapter">
+      <h1>Kapitelname</h1>
+      <p class="chapter-meta">Gruppe › Untergruppe · Kurzbeschreibung</p>
+
+      <div class="chapter-body">
+        <p>Text hier.</p>
+      </div>
+
+      <p class="code-viewer-label">Code</p>
+      <div class="code-viewer">
+        <div class="code-source" data-lang="Pseudocode">// Code hier</div>
+        <div class="code-source" data-lang="Java">// Java hier</div>
+      </div>
+    </section>
+    ════════════════════════════════════════════════════ -->
+
+  </main><!-- /main -->
+</div><!-- /layout -->
+
+
+<script>
+  /* ============================================================
+     CODE VIEWER ENGINE – nicht ändern nötig.
+     Liest .code-source divs aus und baut daraus den Viewer.
+  ============================================================ */
+
+  const LANG_TO_HLJS = {
+    pseudocode: 'plaintext',
+    java:       'java',
+    python:     'python',
+    prolog:     'prolog',
+    javascript: 'javascript',
+    cpp:        'cpp',
+    c:          'c',
+    // Weitere Sprachen hier ergänzen: 'bezeichnung': 'hljs-sprache'
+  };
+
+  async function fetchText(path) {
+    try {
+      const r = await fetch(path);
+      if (!r.ok) throw new Error();
+      return await r.text();
+    } catch {
+      return null;
+    }
+  }
+
+  function buildCodeViewer(viewerEl, chapterTitle) {
+    const sources = [...viewerEl.querySelectorAll('.code-source')];
+    if (!sources.length) return;
+
+    const langs = sources.map(s => s.dataset.lang);
+
+    const bar = document.createElement('div');
+    bar.className = 'code-viewer-bar';
+
+    const dotsHtml  = `<span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>`;
+    const titleHtml = `<span class="viewer-title">${chapterTitle}</span>`;
+    const selectHtml = langs.length > 1
+      ? `<select class="lang-select">${langs.map(l => `<option value="${l}">${l}</option>`).join('')}</select>`
+      : `<span style="font-family:var(--mono);font-size:.78rem;color:var(--muted);padding:4px 0">${langs[0]}</span>`;
+
+    bar.innerHTML = dotsHtml + titleHtml + selectHtml + `<button class="copy-btn">kopieren</button>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    const pre  = document.createElement('pre');
+    const code = document.createElement('code');
+    code.className = 'hljs';
+    pre.appendChild(code);
+    wrap.appendChild(pre);
+
+    viewerEl.innerHTML = '';
+    viewerEl.appendChild(bar);
+    viewerEl.appendChild(wrap);
+    sources.forEach(s => viewerEl.appendChild(s));
+
+    const selectEl = bar.querySelector('.lang-select');
+    const titleEl  = bar.querySelector('.viewer-title');
+    const copyBtn  = bar.querySelector('.copy-btn');
+
+    async function loadLang(lang) {
+      const src = sources.find(s => s.dataset.lang === lang);
+      if (!src) return;
+      let text = src.dataset.file ? await fetchText(src.dataset.file) : null;
+      if (text === null) text = src.textContent.trim() || `// Kein Inhalt für ${lang}.`;
+      const hljsLang = LANG_TO_HLJS[lang.toLowerCase()] ?? 'plaintext';
+      code.textContent = text;
+      code.className   = `hljs language-${hljsLang}`;
+      hljs.highlightElement(code);
+      if (titleEl) titleEl.textContent = `${chapterTitle} – ${lang}`;
+    }
+
+    if (selectEl) selectEl.addEventListener('change', () => loadLang(selectEl.value));
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(code.innerText).catch(() => {});
+      copyBtn.textContent = '✓ kopiert';
+      copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = 'kopieren'; copyBtn.classList.remove('copied'); }, 1800);
+    });
+
+    viewerEl._loadLang  = loadLang;
+    viewerEl._firstLang = langs[0];
+    viewerEl._loaded    = false;
+  }
+
+  function activateViewers(chapterEl) {
+    chapterEl.querySelectorAll('.code-viewer').forEach(v => {
+      if (!v._loaded && v._loadLang) { v._loaded = true; v._loadLang(v._firstLang); }
+    });
+  }
+
+  /* ── Navigation ──────────────────────────────────────── */
+  const navLinks = document.querySelectorAll('.nav-link[data-chapter]');
+  const chapters = document.querySelectorAll('.chapter');
+
+  function showChapter(id) {
+    chapters.forEach(ch => {
+      const active = ch.id === `ch-${id}`;
+      ch.classList.toggle('active', active);
+      if (active) activateViewers(ch);
+    });
+    navLinks.forEach(a => a.classList.toggle('active', a.dataset.chapter === id));
+    window.scrollTo(0, 0);
+  }
+
+  navLinks.forEach(a => a.addEventListener('click', () => showChapter(a.dataset.chapter)));
+
+  /* ── Init ────────────────────────────────────────────── */
+  document.querySelectorAll('.code-viewer').forEach(v => {
+    const ch = v.closest('.chapter');
+    buildCodeViewer(v, ch ? ch.querySelector('h1').textContent : 'Code');
+  });
+
+  const active = document.querySelector('.chapter.active');
+  if (active) activateViewers(active);
+</script>
+
+</body>
+</html>
